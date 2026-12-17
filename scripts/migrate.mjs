@@ -5,25 +5,25 @@ import pg from "pg"
 const databaseUrl = process.env.DATABASE_URL
 
 if (!databaseUrl) {
-    throw new Error("DATABASE_URL manquante")
+  throw new Error("DATABASE_URL manquante")
 }
 
 console.log("Serveur PostgreSQL :", new URL(databaseUrl).hostname)
 
 const pool = new pg.Pool({
-    connectionString: databaseUrl
+  connectionString: databaseUrl,
 })
 
 const db = drizzle({ client: pool })
 
 try {
-    console.log("Migration de la base de donnees...")
+  console.log("Migration de la base de donnees...")
 
-    await migrate(db, {
-        migrationsFolder: "./drizzle"
-    })
+  await migrate(db, {
+    migrationsFolder: "./drizzle",
+  })
 
-    console.log("Migration terminee avec succes")
+  console.log("Migration terminee avec succes")
 } finally {
-    await pool.end()
+  await pool.end()
 }

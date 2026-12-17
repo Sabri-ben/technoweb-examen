@@ -1,140 +1,103 @@
 import Link from "next/link"
-import Field from "@/components/Field"
-import { login } from "@/lib/auth"
+import Button from "@/components/Button"
+import { loginUser } from "./actions"
+import { getCurrentUser } from "@/lib/auth"
+import { redirect } from "next/navigation"
 
 type PageProps = {
   searchParams: Promise<{ error?: string }>
 }
 
-export default async function Page(props: PageProps) {
+const inputStyle =
+  "mt-2 w-full rounded-xl border border-gray-300 bg-gray-50 px-4 py-4 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
 
-  const { error } = await props.searchParams
+export default async function LoginPage({ searchParams }: PageProps) {
+  const user = await getCurrentUser()
+
+  if (user) {
+    redirect("/")
+  }
+
+  const { error } = await searchParams
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white
-      flex items-center justify-center px-6 py-16">
+    <section className="mx-auto max-w-lg px-6 py-14">
+      <div className="rounded-2xl border border-gray-200 bg-white p-8 shadow-lg">
+        <p className="text-center text-3xl">✈</p>
 
-      <div className="w-full max-w-md">
+        <h1 className="mt-4 text-center text-3xl font-extrabold text-[#05203c]">
+          Connectez-vous
+        </h1>
 
-        {/* LOGO */}
+        <p className="mt-3 text-center text-sm text-gray-500">
+          Retrouvez vos voyages et gérez vos réservations.
+        </p>
 
-        <div className="text-center mb-8">
-
-          <Link href="/" className="text-4xl font-black">
-            Mon<span className="text-blue-400">Blog</span>
-          </Link>
-
-          <p className="text-slate-400 mt-3">
-            Votre espace numérique personnel.
+        {error === "invalid" && (
+          <p
+            role="alert"
+            className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700"
+          >
+            Adresse e-mail ou mot de passe incorrect.
           </p>
+        )}
 
-        </div>
+        <form action={loginUser} className="mt-8 space-y-5">
+          <div>
+            <label htmlFor="email" className="text-sm font-bold">
+              Adresse e-mail
+            </label>
 
-        {/* LOGIN CARD */}
-
-        <div className="bg-slate-900 border border-slate-800
-          rounded-3xl p-8 shadow-2xl">
-
-          <h1 className="text-3xl font-bold">
-            Bienvenue
-          </h1>
-
-          <p className="text-slate-400 mt-2 mb-8">
-            Connectez-vous à votre compte.
-          </p>
-
-          {/* ERROR MESSAGE */}
-
-          {error === "1" && (
-
-            <div className="bg-red-500/10 border
-              border-red-500/30 text-red-400
-              rounded-xl p-4 mb-6 text-sm">
-
-              Nom d&apos;utilisateur ou mot de passe incorrect.
-
-            </div>
-
-          )}
-
-          {/* FORM */}
-
-          <form action={login} className="flex flex-col gap-6">
-
-            <Field
-              label="Nom d'utilisateur"
-              name="login"
-              type="text"
-              placeholder="Saisissez votre nom d'utilisateur"
-              autoComplete="username"
-              className="flex flex-col gap-2
-                text-sm font-medium text-slate-300"
-              inputClassName="w-full bg-slate-950
-                border border-slate-700 rounded-xl
-                p-3 text-white focus:border-blue-500"
+            <input
+              id="email"
+              name="email"
+              type="email"
+              placeholder="exemple@email.com"
+              autoComplete="email"
+              className={inputStyle}
               required
             />
-
-            <Field
-              label="Mot de passe"
-              name="password"
-              type="password"
-              placeholder="Saisissez votre mot de passe"
-              autoComplete="current-password"
-              className="flex flex-col gap-2
-                text-sm font-medium text-slate-300"
-              inputClassName="w-full bg-slate-950
-                border border-slate-700 rounded-xl
-                p-3 text-white focus:border-blue-500"
-              required
-            />
-
-            <button
-              type="submit"
-              className="bg-blue-600 hover:bg-blue-500
-                text-white font-semibold rounded-xl
-                py-3 shadow-lg shadow-blue-600/20"
-            >
-              Se connecter →
-            </button>
-
-          </form>
-
-          <div className="border-t border-slate-800
-            mt-8 pt-6 text-center">
-
-            <p className="text-slate-400 text-sm">
-
-              Vous n&apos;avez pas de compte ?{" "}
-
-              <Link
-                href="/register"
-                className="text-blue-400 font-semibold
-                  hover:text-blue-300"
-              >
-                Inscription
-              </Link>
-
-            </p>
-
           </div>
 
-        </div>
+          <div>
+            <label htmlFor="password" className="text-sm font-bold">
+              Mot de passe
+            </label>
 
-        <div className="text-center mt-8">
+            <input
+              id="password"
+              name="password"
+              type="password"
+              placeholder="Votre mot de passe"
+              autoComplete="current-password"
+              className={inputStyle}
+              required
+            />
+          </div>
+
+          <Button>Se connecter</Button>
+        </form>
+
+        <div className="mt-6 border-t pt-6 text-center">
+          <p className="text-sm text-gray-500">
+            Vous ne possédez pas encore de compte ?
+          </p>
 
           <Link
-            href="/"
-            className="text-slate-500
-              hover:text-blue-400 text-sm"
+            href="/register"
+            className="mt-2 inline-block font-bold text-[#0062e3] hover:underline"
           >
-            ← Retour à l&apos;accueil
+            Créer un compte
           </Link>
-
         </div>
 
+        <Link
+          href="/"
+          className="mt-6 block text-center text-sm text-gray-500 hover:underline"
+        >
+          ← Retour à l&apos;accueil
+        </Link>
       </div>
-
-    </div>
+    </section>
   )
 }

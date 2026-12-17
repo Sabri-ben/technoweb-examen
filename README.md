@@ -1,40 +1,57 @@
-﻿# MonBlog - Projet TechnoWeb
+﻿# MonVoyage
 
-## Présentation du projet
-
-Ce projet a été réalisé dans le cadre du cours de TechnoWeb.
-
-L'objectif était de créer un blog dynamique permettant d'ajouter, de consulter, de modifier et de supprimer du contenu à partir d'une base de données.
+Application web de gestion et de recherche de voyages.
 
 ## Fonctionnalités
 
-- Création, modification et suppression des articles.
-- Gestion du contenu du CV et du portfolio.
-- Inscription, connexion et déconnexion.
-- Gestion des droits administrateur.
-- Consultation du contenu par les visiteurs.
-- Stockage des données dans PostgreSQL.
+- Consultation des voyages disponibles
+- Consultation des détails d'un voyage
+- Ajout, modification et suppression des voyages
+- Recherche par destination et pays
+- Recherche par dates
+- Filtrage par adultes, enfants et chambres
 
-Seul l'administrateur peut ajouter, modifier ou supprimer du contenu.
-
-## Technologies utilisées
+## Technologies
 
 - Next.js
-- React
 - TypeScript
 - Tailwind CSS
 - PostgreSQL
 - Drizzle ORM
-- Docker
-- Adminer
+- Docker Compose
 
-## Avancement du projet
+## Installation
 
-Les principales fonctionnalités sont développées en local.
-Le déploiement est en attente des accès à la machine virtuelle.
+Installer les dépendances :
 
-## Auteur
+    npm ci
 
-Sabri Ben Yahya
-- 3BA Génie électrique
-Année académique 2026-2027
+Créer le fichier .env à partir de .env.example et
+renseigner les variables d'environnement.
+
+## Démarrage avec Docker
+
+    docker compose up -d --build
+
+Application :
+
+    http://localhost:3002
+
+Adminer :
+
+    http://localhost:8081
+
+Les migrations PostgreSQL sont exécutées automatiquement
+au démarrage de l'application.
+
+## Vérification du code
+
+    npx prettier --check .
+    npx tsc --noEmit
+    npm run lint
+
+## Arrêt
+
+    docker compose down
+
+Les données sont conservées dans un volume Docker.

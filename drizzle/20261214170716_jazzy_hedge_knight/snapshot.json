@@ -1,0 +1,63 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "6f27bcbd-9ef7-4e94-82d2-b79650baba53",
+  "prevIds": ["ec650910-75a3-4cc8-9d1d-45123e29ffa1"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "trips", "bookingDeadline"],
+      "writes": [
+        "s|col|public.trips.bookingDeadline",
+        "n|col|public.trips.bookingDeadline",
+        "e|col|public.trips.bookingDeadline"
+      ],
+      "reads": ["n|tbl|public.trips", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "trips", "breakfast"],
+      "writes": [
+        "s|col|public.trips.breakfast",
+        "n|col|public.trips.breakfast",
+        "e|col|public.trips.breakfast"
+      ],
+      "reads": ["n|tbl|public.trips", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "trips",
+        "name": "bookingDeadline",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "trips",
+        "name": "breakfast",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

@@ -1,67 +1,87 @@
 import { cookies } from "next/headers"
-import { createHmac, timingSafeEqual } from "node:crypto"
+import { randomBytes, createHash } from "node:crypto"
+import { db } from "@/db"
+import { sessionsTable, usersTable } from "@/db/schema"
+import { and, eq, gt } from "drizzle-orm"
 
-function sign(value: string) {
-  const secret = process.env.SESSION_SECRET
+const COOKIE_NAME = "monvoyage_session"
 
-  if (!secret) {
-    throw new Error("SESSION_SECRET is missing")
-  }
+const SESSION_DURATION = 7 * 24 * 60 * 60 * 1000
 
-  return createHmac("sha256", secret)
-    .update(value)
-    .digest("hex")
+function hashToken(token: string) {
+  return createHash("sha256").update(token).digest("hex")
 }
 
-export async function createSession(userId: string) {
-  const expires = Date.now() + 24 * 60 * 60 * 1000
+export async function createSession(userId: number) {
+  const token = randomBytes(32).toString("hex")
+  const tokenHash = hashToken(token)
 
-  const value = `${userId}.${expires}`
-  const signature = sign(value)
+  const expiresAt = new Date(Date.now() + SESSION_DURATION)
 
   const cookieStore = await cookies()
 
-  cookieStore.set("session", `${value}.${signature}`, {
+  const previousToken = cookieStore.get(COOKIE_NAME)?.value
+
+  if (previousToken) {
+    await db
+      .delete(sessionsTable)
+      .where(eq(sessionsTable.tokenHash, hashToken(previousToken)))
+  }
+
+  await db.insert(sessionsTable).values({
+    userId,
+    tokenHash,
+    expiresAt,
+  })
+
+  cookieStore.set(COOKIE_NAME, token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: process.env.COOKIE_SECURE === "true",
     sameSite: "lax",
+    expires: expiresAt,
     path: "/",
-    maxAge: 86400
   })
 }
 
-export async function getSession() {
+export async function getSessionUser() {
   const cookieStore = await cookies()
-  const session = cookieStore.get("session")?.value
 
-  if (!session) return null
+  const token = cookieStore.get(COOKIE_NAME)?.value
 
-  const parts = session.split(".")
-
-  if (parts.length !== 3) return null
-
-  const [userId, expires, signature] = parts
-
-  if (!/^[a-f0-9]{64}$/.test(signature)) return null
-
-  const expected = sign(`${userId}.${expires}`)
-
-  if (!timingSafeEqual(
-    Buffer.from(signature, "hex"),
-    Buffer.from(expected, "hex")
-  )) {
+  if (!token) {
     return null
   }
 
-  if (!Number.isFinite(Number(expires)) ||
-      Date.now() >= Number(expires)) {
-    return null
-  }
+  const [user] = await db
+    .select({
+      id: usersTable.id,
+      name: usersTable.name,
+      email: usersTable.email,
+      role: usersTable.role,
+    })
+    .from(sessionsTable)
+    .innerJoin(usersTable, eq(sessionsTable.userId, usersTable.id))
+    .where(
+      and(
+        eq(sessionsTable.tokenHash, hashToken(token)),
+        gt(sessionsTable.expiresAt, new Date()),
+      ),
+    )
+    .limit(1)
 
-  return userId
+  return user ?? null
 }
 
 export async function deleteSession() {
   const cookieStore = await cookies()
-  cookieStore.delete("session")
+
+  const token = cookieStore.get(COOKIE_NAME)?.value
+
+  if (token) {
+    await db
+      .delete(sessionsTable)
+      .where(eq(sessionsTable.tokenHash, hashToken(token)))
+  }
+
+  cookieStore.delete(COOKIE_NAME)
 }

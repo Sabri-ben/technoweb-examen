@@ -1,24 +1,22 @@
-import type { ButtonHTMLAttributes } from "react"
+﻿import type { ReactNode } from "react"
 
-type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement>
+type ButtonProps = {
+  children: ReactNode
+  variant?: "primary" | "danger"
+}
 
-export default function Button({
-  children,
-  className = "",
-  ...props
-}: ButtonProps) {
+export default function Button({ children, variant = "primary" }: ButtonProps) {
+  const style =
+    variant === "danger"
+      ? "bg-red-600 hover:bg-red-700"
+      : "bg-blue-600 hover:bg-blue-700"
 
   return (
     <button
-      {...props}
-      className={`rounded-xl px-5 py-3 font-semibold
-        transition-all active:scale-95
-        disabled:opacity-50 disabled:cursor-not-allowed
-        ${className || "bg-blue-600 text-white hover:bg-blue-500 shadow-lg shadow-blue-600/20"}`}
+      type="submit"
+      className={`rounded px-6 py-3 font-semibold text-white ${style}`}
     >
-
       {children}
-
     </button>
   )
 }

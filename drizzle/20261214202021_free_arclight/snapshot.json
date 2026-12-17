@@ -1,0 +1,25 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "d104790e-016e-43e3-ae8f-007bee88ad8b",
+  "prevIds": ["0b20c9b8-7ccf-45df-9c06-e436a1e370aa"],
+  "footprints": [
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "trips", "bookingDeadline"],
+      "writes": [
+        "s|col|public.trips.bookingDeadline",
+        "n|col|public.trips.bookingDeadline",
+        "e|col|public.trips.bookingDeadline"
+      ],
+      "reads": ["n|tbl|public.trips", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"trips\",\"bookingDeadline\"]"
+    }
+  ]
+}

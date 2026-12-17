@@ -1,28 +1,105 @@
-import { pgTable, uuid, text } from "drizzle-orm/pg-core"
+﻿import {
+  pgTable,
+  serial,
+  text,
+  numeric,
+  date,
+  timestamp,
+  integer,
+  boolean,
+  unique,
+} from "drizzle-orm/pg-core"
 
-export const postsTable = pgTable("posts", {
-  id: uuid().defaultRandom().primaryKey(),
-  title: text().notNull(),
-  content: text().notNull(),
+// TABLE DES VOYAGES
+
+export const tripsTable = pgTable("trips", {
+  id: serial().primaryKey(),
+
+  destination: text().notNull(),
+  country: text().notNull(),
+  description: text().notNull(),
+
+  price: numeric({
+    precision: 10,
+    scale: 2,
+  }).notNull(),
+
+  departureDate: date().notNull(),
+  returnDate: date().notNull(),
+
+  adults: integer().default(2).notNull(),
+  children: integer().default(0).notNull(),
+  rooms: integer().default(1).notNull(),
+
+  breakfast: boolean().default(false).notNull(),
+
+  createdAt: timestamp().defaultNow().notNull(),
 })
+
+// TABLE DES UTILISATEURS
 
 export const usersTable = pgTable("users", {
-  id: uuid().defaultRandom().primaryKey(),
-  login: text().notNull().unique(),
-  password: text().notNull(),
+  id: serial().primaryKey(),
+
+  name: text().notNull(),
+
+  email: text().notNull().unique(),
+
+  passwordHash: text().notNull(),
+
+  role: text({
+    enum: ["client", "admin"],
+  })
+    .default("client")
+    .notNull(),
+
+  createdAt: timestamp().defaultNow().notNull(),
 })
 
-export const projectsTable = pgTable("projects", {
-  id: uuid().defaultRandom().primaryKey(),
-  title: text().notNull(),
-  description: text().notNull(),
-  url: text(),
+// TABLE DES SESSIONS
+
+export const sessionsTable = pgTable("sessions", {
+  id: serial().primaryKey(),
+
+  userId: integer()
+    .notNull()
+    .references(() => usersTable.id, {
+      onDelete: "cascade",
+    }),
+
+  tokenHash: text().notNull().unique(),
+
+  expiresAt: timestamp().notNull(),
+
+  createdAt: timestamp().defaultNow().notNull(),
 })
 
-export const cvEntriesTable = pgTable("cv_entries", {
-  id: uuid().defaultRandom().primaryKey(),
-  title: text().notNull(),
-  employer: text().notNull(),
-  date: text().notNull(),
-  description: text().notNull(),
-})
+// TABLE DES RESERVATIONS
+
+export const reservationsTable = pgTable(
+  "reservations",
+  {
+    id: serial().primaryKey(),
+
+    userId: integer()
+      .notNull()
+      .references(() => usersTable.id, {
+        onDelete: "cascade",
+      }),
+
+    tripId: integer()
+      .notNull()
+      .references(() => tripsTable.id, {
+        onDelete: "restrict",
+      }),
+
+    status: text({
+      enum: ["confirmed", "cancelled"],
+    })
+      .default("confirmed")
+      .notNull(),
+
+    createdAt: timestamp().defaultNow().notNull(),
+  },
+  (table) => [unique().on(table.userId, table.tripId)],
+)

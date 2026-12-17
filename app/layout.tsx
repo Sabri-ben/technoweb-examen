@@ -1,25 +1,23 @@
-import { type ReactNode } from "react"
-import Navbar from "@/components/Navbar"
+﻿import type { Metadata } from "next"
+import type { ReactNode } from "react"
+import Header from "@/components/Header"
 import Footer from "@/components/Footer"
 import "./globals.css"
 
-type LayoutProps = {
-  children: ReactNode
+export const metadata: Metadata = {
+  title: "MonVoyage - Explorez le monde",
+  description: "Découvrez et gérez vos prochaines destinations de voyage.",
 }
 
-export default function Layout(props: LayoutProps) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="fr">
-      <body className="bg-white text-black dark:bg-gray-900 dark:text-white min-h-screen flex flex-col">
+      <body className="flex min-h-screen flex-col bg-[#f5f7fa] font-sans text-[#05203c] antialiased">
+        <Header />
 
-        <Navbar />
-
-        <main className="flex-1">
-          {props.children}
-        </main>
+        <main className="flex-1">{children}</main>
 
         <Footer />
-
       </body>
     </html>
   )

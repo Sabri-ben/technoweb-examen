@@ -1,259 +1,119 @@
-import Link from "next/link"
+﻿import Link from "next/link"
+import { db } from "@/db"
+import { tripsTable } from "@/db/schema"
+import { and, desc, ilike, eq, gte, lte } from "drizzle-orm"
+import TripCard from "@/components/TripCard"
+import Hero from "@/components/Hero"
+import { readFilters } from "@/lib/search"
+import type { RawSearchParams } from "@/lib/search"
+import { getCurrentUser } from "@/lib/auth"
 
-export default function Page() {
+export const dynamic = "force-dynamic"
 
-  const skills = [
-    "Next.js",
-    "TypeScript",
-    "React",
-    "C#",
-    "PostgreSQL",
-    "Docker",
-    "Git",
-    "Tailwind CSS"
-  ]
+type PageProps = {
+  searchParams: Promise<RawSearchParams>
+}
+
+export default async function HomePage({ searchParams }: PageProps) {
+  const user = await getCurrentUser()
+
+  const params = await searchParams
+
+  const filters = readFilters(params)
+
+  const hasFilters = Object.values(filters).some(Boolean)
+
+  const trips = await db
+    .select()
+    .from(tripsTable)
+    .where(
+      and(
+        filters.destination
+          ? ilike(tripsTable.destination, `%${filters.destination}%`)
+          : undefined,
+
+        filters.country
+          ? ilike(tripsTable.country, `%${filters.country}%`)
+          : undefined,
+
+        filters.departureDate
+          ? gte(tripsTable.departureDate, filters.departureDate)
+          : undefined,
+
+        filters.returnDate
+          ? lte(tripsTable.returnDate, filters.returnDate)
+          : undefined,
+
+        filters.adults
+          ? eq(tripsTable.adults, Number(filters.adults))
+          : undefined,
+
+        filters.children
+          ? eq(tripsTable.children, Number(filters.children))
+          : undefined,
+
+        filters.rooms ? eq(tripsTable.rooms, Number(filters.rooms)) : undefined,
+      ),
+    )
+    .orderBy(desc(tripsTable.createdAt), desc(tripsTable.id))
 
   return (
-    <div className="bg-slate-950 text-white min-h-screen">
+    <>
+      <Hero filters={filters} />
 
-      {/* HERO SECTION */}
+      <section id="destinations" className="mx-auto max-w-7xl px-6 py-14">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="mb-2 text-sm font-bold uppercase tracking-widest text-blue-600">
+              Inspiration voyage
+            </p>
 
-      <section className="max-w-7xl mx-auto px-6 py-24
-        grid md:grid-cols-2 items-center gap-16">
+            <h2 className="text-3xl font-extrabold text-[#05203c]">
+              {hasFilters ? "Résultats de recherche" : "Nos destinations"}
+            </h2>
 
-        <div>
+            <p className="mt-2 text-gray-500">
+              {trips.length} voyage(s) disponible(s)
+            </p>
+          </div>
 
-          <span className="inline-block px-4 py-2
-            rounded-full bg-blue-500/10 text-blue-400
-            border border-blue-500/20 text-sm mb-6">
+          {user && (
+            <Link
+              href="/voyages/new"
+              className="rounded-xl bg-[#0062e3] px-6 py-3 font-bold text-white hover:bg-blue-700"
+            >
+              + Ajouter un voyage
+            </Link>
+          )}
+        </div>
 
-            Étudiant en ingénierie
+        {trips.length === 0 ? (
+          <div className="rounded-2xl border bg-white p-12 text-center">
+            <h3 className="text-2xl font-bold text-[#05203c]">
+              Aucun voyage trouvé
+            </h3>
 
-          </span>
-
-          <h1 className="text-5xl md:text-7xl
-            font-black leading-tight tracking-tight">
-
-            Bienvenue sur
-            <br />
-
-            <span className="text-transparent bg-clip-text
-              bg-gradient-to-r from-blue-400 to-cyan-300">
-
-              MonBlog.
-
-            </span>
-
-          </h1>
-
-          <p className="text-slate-400 text-lg
-            max-w-xl mt-6 leading-relaxed">
-
-            Passionné par l&apos;informatique, la programmation et les nouvelles technologies. Bienvenue sur mon site personnel.
-
-          </p>
-
-          <div className="flex flex-wrap gap-4 mt-8">
+            <p className="mt-3 text-gray-500">
+              Essayez de modifier vos critères de recherche.
+            </p>
 
             <Link
-              href="/portfolio"
-              className="bg-blue-600 hover:bg-blue-500
-                px-6 py-3 rounded-xl font-semibold
-                shadow-lg shadow-blue-600/25"
+              href="/"
+              className="mt-6 inline-block rounded-xl bg-[#0062e3] px-6 py-3 font-bold text-white"
             >
-              Découvrir mes projets →
+              Voir tous les voyages
             </Link>
-
-            <Link
-              href="/cv"
-              className="border border-slate-700
-                hover:border-blue-400 px-6 py-3
-                rounded-xl font-semibold"
-            >
-              Consulter mon CV
-            </Link>
-
           </div>
-
-        </div>
-
-        {/* CODE ILLUSTRATION */}
-
-        <div className="bg-slate-900 rounded-2xl
-          border border-slate-800 shadow-2xl overflow-hidden">
-
-          <div className="flex items-center gap-2
-            bg-slate-800 px-5 py-4">
-
-            <span className="w-3 h-3 rounded-full bg-red-400" />
-            <span className="w-3 h-3 rounded-full bg-yellow-400" />
-            <span className="w-3 h-3 rounded-full bg-green-400" />
-
-            <span className="ml-4 text-slate-400 text-sm">
-              developpeur.ts
-            </span>
-
-          </div>
-
-          <div className="p-6 md:p-8 font-mono
-            text-sm md:text-base leading-loose overflow-x-auto">
-
-            <p className="text-purple-400">
-              const developpeur = {"{"}
-            </p>
-
-            <p className="pl-5 text-blue-300">
-              profil: <span className="text-green-400">
-                &quot;Étudiant en ingénierie&quot;,
-              </span>
-            </p>
-
-            <p className="pl-5 text-blue-300">
-              passion: <span className="text-green-400">
-                &quot;Technology&quot;,
-              </span>
-            </p>
-
-            <p className="pl-5 text-blue-300">
-              apprentissage: <span className="text-orange-400">
-                true,
-              </span>
-            </p>
-
-            <p className="pl-5 text-blue-300">
-              motivation: <span className="text-orange-400">
-                100
-              </span>
-            </p>
-
-            <p className="text-purple-400">
-              {"}"};
-            </p>
-
-            <p className="text-slate-500 mt-5">
-              {"// Toujours apprendre. Toujours construire."}
-            </p>
-
-          </div>
-
-        </div>
-
+        ) : (
+          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {trips.map((trip) => (
+              <li key={trip.id}>
+                <TripCard trip={trip} />
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
-
-      {/* DISCOVER SECTION */}
-
-      <section className="max-w-7xl mx-auto px-6 py-16
-        border-t border-slate-800">
-
-        <p className="text-blue-400 font-semibold mb-2">
-          DÉCOUVRIR
-        </p>
-
-        <h2 className="text-3xl font-bold mb-10">
-          Découvrez mon univers
-        </h2>
-
-        <div className="grid md:grid-cols-3 gap-6">
-
-          <Link href="/cv"
-            className="bg-slate-900 border border-slate-800
-              rounded-2xl p-8 hover:border-blue-500
-              hover:-translate-y-2 transition-all">
-
-            <div className="text-4xl mb-5">🎓</div>
-
-            <h3 className="text-xl font-bold mb-3">
-              Mon parcours
-            </h3>
-
-            <p className="text-slate-400">
-              Découvrez mes formations, mes expériences et mes compétences.
-            </p>
-
-            <p className="text-blue-400 mt-5">
-              Consulter mon CV →
-            </p>
-
-          </Link>
-
-          <Link href="/portfolio"
-            className="bg-slate-900 border border-slate-800
-              rounded-2xl p-8 hover:border-blue-500
-              hover:-translate-y-2 transition-all">
-
-            <div className="text-4xl mb-5">💻</div>
-
-            <h3 className="text-xl font-bold mb-3">
-              Mes projets
-            </h3>
-
-            <p className="text-slate-400">
-              Découvrez mes projets informatiques académiques et personnels.
-            </p>
-
-            <p className="text-blue-400 mt-5">
-              Voir les projets →
-            </p>
-
-          </Link>
-
-          <Link href="/blog"
-            className="bg-slate-900 border border-slate-800
-              rounded-2xl p-8 hover:border-blue-500
-              hover:-translate-y-2 transition-all">
-
-            <div className="text-4xl mb-5">📝</div>
-
-            <h3 className="text-xl font-bold mb-3">
-              Mon blog
-            </h3>
-
-            <p className="text-slate-400">
-              Articles sur la programmation, l&apos;ingénierie et mon apprentissage.
-            </p>
-
-            <p className="text-blue-400 mt-5">
-              Lire les articles →
-            </p>
-
-          </Link>
-
-        </div>
-
-      </section>
-
-      {/* SKILLS SECTION */}
-
-      <section className="max-w-7xl mx-auto px-6 py-16
-        border-t border-slate-800">
-
-        <p className="text-blue-400 font-semibold mb-2">
-          TECHNOLOGIES
-        </p>
-
-        <h2 className="text-3xl font-bold mb-8">
-          Mes compétences techniques
-        </h2>
-
-        <div className="flex flex-wrap gap-3">
-
-          {skills.map(skill => (
-
-            <span
-              key={skill}
-              className="bg-slate-900 border border-slate-700
-                text-slate-300 rounded-xl px-5 py-3
-                hover:border-blue-400 hover:text-blue-400"
-            >
-              {skill}
-            </span>
-
-          ))}
-
-        </div>
-
-      </section>
-
-    </div>
+    </>
   )
 }

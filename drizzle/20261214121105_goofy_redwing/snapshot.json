@@ -1,0 +1,89 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "ec650910-75a3-4cc8-9d1d-45123e29ffa1",
+  "prevIds": ["d6679b67-1d0d-4801-ad06-d2bef244e062"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "trips", "adults"],
+      "writes": [
+        "s|col|public.trips.adults",
+        "n|col|public.trips.adults",
+        "e|col|public.trips.adults"
+      ],
+      "reads": ["n|tbl|public.trips", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "trips", "children"],
+      "writes": [
+        "s|col|public.trips.children",
+        "n|col|public.trips.children",
+        "e|col|public.trips.children"
+      ],
+      "reads": ["n|tbl|public.trips", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "trips", "rooms"],
+      "writes": [
+        "s|col|public.trips.rooms",
+        "n|col|public.trips.rooms",
+        "e|col|public.trips.rooms"
+      ],
+      "reads": ["n|tbl|public.trips", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "trips",
+        "name": "adults",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "2",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "trips",
+        "name": "children",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "trips",
+        "name": "rooms",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

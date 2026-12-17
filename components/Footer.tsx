@@ -1,93 +1,77 @@
-import Link from "next/link"
+﻿import Link from "next/link"
+import { getCurrentUser } from "@/lib/auth"
 
-export default function Footer() {
+export default async function Footer() {
+  const user = await getCurrentUser()
+
   return (
-    <footer className="bg-slate-950 text-slate-400
-      border-t border-slate-800">
+    <footer className="bg-[#05203c] text-white">
+      <div className="mx-auto max-w-7xl px-6 py-12">
+        <div className="grid gap-10 md:grid-cols-3">
+          <div>
+            <Link href="/" className="text-3xl font-extrabold">
+              MonVoyage
+            </Link>
 
-      <div className="max-w-7xl mx-auto px-6 py-12
-        grid grid-cols-1 md:grid-cols-3 gap-10">
+            <p className="mt-4 max-w-sm leading-relaxed text-blue-100">
+              Explorez le monde et découvrez les destinations qui correspondent
+              à vos envies.
+            </p>
+          </div>
 
-        <div>
-          <h2 className="text-2xl font-black text-white">
-            Mon<span className="text-blue-400">Blog</span>
-          </h2>
+          <div>
+            <h2 className="text-lg font-bold">Explorer</h2>
 
-          <p className="mt-4 text-sm leading-relaxed">
-            Étudiant en ingénierie passionné par la programmation, la technologie et l&apos;innovation.
-          </p>
-        </div>
+            <ul className="mt-4 space-y-3 text-blue-100">
+              <li>
+                <Link href="/" className="hover:text-white hover:underline">
+                  Accueil
+                </Link>
+              </li>
 
-        <div>
-          <h3 className="text-white font-semibold mb-4">
-            Liens rapides
-          </h3>
+              <li>
+                <Link
+                  href="/#destinations"
+                  className="hover:text-white hover:underline"
+                >
+                  Nos destinations
+                </Link>
+              </li>
+            </ul>
+          </div>
 
-          <ul className="flex flex-col gap-3 text-sm">
+          <div>
+            <h2 className="text-lg font-bold">
+              {user ? "Gestion des voyages" : "Nos voyages"}
+            </h2>
 
-            <li>
-              <Link href="/" className="hover:text-blue-400">
-                Accueil
-              </Link>
-            </li>
+            <ul className="mt-4 space-y-3 text-blue-100">
+              {user && (
+                <li>
+                  <Link
+                    href="/voyages/new"
+                    className="hover:text-white hover:underline"
+                  >
+                    Ajouter un voyage
+                  </Link>
+                </li>
+              )}
 
-            <li>
-              <Link href="/cv" className="hover:text-blue-400">
-                Mon CV
-              </Link>
-            </li>
-
-            <li>
-              <Link href="/blog" className="hover:text-blue-400">
-                Blog
-              </Link>
-            </li>
-
-            <li>
-              <Link href="/portfolio" className="hover:text-blue-400">
-                Mes projets
-              </Link>
-            </li>
-
-          </ul>
-        </div>
-
-        <div>
-          <h3 className="text-white font-semibold mb-4">
-            Technologies utilisées
-          </h3>
-
-          <div className="flex flex-wrap gap-2">
-
-            {["Next.js", "TypeScript", "Tailwind CSS",
-              "PostgreSQL", "Docker"].map(tech => (
-
-              <span
-                key={tech}
-                className="bg-slate-900 border border-slate-800
-                  rounded-lg px-3 py-1 text-xs"
-              >
-                {tech}
-              </span>
-
-            ))}
-
+              <li>
+                <Link href="/" className="hover:text-white hover:underline">
+                  Consulter les voyages
+                </Link>
+              </li>
+            </ul>
           </div>
         </div>
 
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-blue-900 pt-6 text-sm text-blue-200">
+          <p>© {new Date().getFullYear()} MonVoyage.</p>
+
+          <p>Projet TechnoWeb - ECAM</p>
+        </div>
       </div>
-
-      <div className="border-t border-slate-800
-        px-6 py-6 text-center text-sm">
-
-        <p>© 2026 MonBlog Tous droits réservés.</p>
-
-        <p className="text-slate-500 mt-2">
-          Conçu et développé dans le cadre du projet TechnoWeb.
-        </p>
-
-      </div>
-
     </footer>
   )
 }
